@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emiclass Book Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #3AABDC;
+      --primary-light: #E8F7FD;
+      --primary-dark: #1a86b8;
+      --accent: #0D5E8A;
+      --white: #ffffff;
+      --off-white: #F5FBFF;
+      --text-dark: #0D1F2D;
+      --text-mid: #3A5568;
+      --text-light: #7A9EB5;
+      --border: #CBE9F5;
+      --shadow: 0 8px 40px rgba(58,171,220,0.13);
+      --shadow-card: 0 4px 24px rgba(13,30,45,0.10);
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--off-white);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: var(--primary-light); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 99px; }
+
+    /* ===== FLOATING BUTTONS ===== */
+    .float-btns {
+      position: fixed; bottom: 28px; right: 24px;
+      display: flex; flex-direction: column; gap: 12px; z-index: 999;
+    }
+    .float-btn {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; color: #fff; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+      transition: var(--transition); text-decoration: none;
+      border: none; outline: none;
+    }
+    .float-btn.whatsapp { background: #25D366; }
+    .float-btn.email { background: var(--primary-dark); }
+    .float-btn:hover { transform: scale(1.13) translateY(-2px); }
+
+    /* ===== NAV ===== */
+    nav {
+      position: sticky; top: 0; z-index: 900;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw; height: 72px;
+      box-shadow: 0 2px 20px rgba(58,171,220,0.08);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px; text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 42px; height: 42px; background: var(--primary);
+      border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.3rem; color: #fff;
+    }
+    .nav-logo-text { font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; color: var(--text-dark); line-height: 1.2; }
+    .nav-logo-sub { font-size: 0.68rem; color: var(--primary); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 2px; }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-size: 0.92rem; font-weight: 500; color: var(--text-mid);
+      text-decoration: none; transition: var(--transition); position: relative;
+      padding-bottom: 4px;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px;
+      background: var(--primary); border-radius: 2px; transition: var(--transition);
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .nav-cta {
+      background: var(--primary); color: #fff; border: none; cursor: pointer;
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 600;
+      padding: 9px 22px; border-radius: 50px; transition: var(--transition);
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .hamburger {
+      display: none; background: none; border: none; cursor: pointer;
+      font-size: 1.5rem; color: var(--text-dark);
+    }
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 888;
+      background: rgba(255,255,255,0.98); flex-direction: column;
+      align-items: center; justify-content: center; gap: 32px;
+      backdrop-filter: blur(10px);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-display); font-size: 2rem; font-weight: 700;
+      color: var(--text-dark); text-decoration: none; transition: var(--transition);
+    }
+    .mobile-menu a:hover { color: var(--primary); }
+    .mobile-close {
+      position: absolute; top: 24px; right: 28px;
+      background: none; border: none; font-size: 2rem; cursor: pointer; color: var(--text-dark);
+    }
+
+    /* ===== SECTION WRAPPER ===== */
+    section { padding: 80px 5vw; }
+    .section-tag {
+      display: inline-block; font-family: var(--font-mono);
+      font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--primary); background: var(--primary-light);
+      padding: 5px 14px; border-radius: 50px; margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900; color: var(--text-dark); line-height: 1.15; margin-bottom: 16px;
+    }
+    .section-sub { color: var(--text-mid); font-size: 1.03rem; max-width: 560px; line-height: 1.7; }
+
+    /* ===== HERO ===== */
+    #home {
+      min-height: 92vh; display: flex; align-items: center;
+      background: linear-gradient(135deg, #E8F7FD 0%, #ffffff 60%, #D0EFF9 100%);
+      position: relative; overflow: hidden; padding: 0 5vw;
+    }
+    .hero-bg-circles {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .hero-bg-circles span {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(58,171,220,0.18) 0%, transparent 70%);
+    }
+    .hero-bg-circles span:nth-child(1) { width: 600px; height: 600px; top: -200px; right: -150px; }
+    .hero-bg-circles span:nth-child(2) { width: 350px; height: 350px; bottom: -100px; left: 10%; }
+    .hero-bg-circles span:nth-child(3) { width: 180px; height: 180px; top: 30%; left: 50%; }
+    .hero-inner {
+      display: flex; align-items: center; gap: 60px;
+      max-width: 1200px; width: 100%; margin: 0 auto; z-index: 1; position: relative;
+      padding: 80px 0;
+    }
+    .hero-text { flex: 1; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 50px; padding: 7px 16px; margin-bottom: 22px;
+      font-size: 0.82rem; color: var(--primary); font-weight: 600;
+      box-shadow: 0 2px 12px rgba(58,171,220,0.12);
+    }
+    .hero-badge i { font-size: 0.9rem; }
+    .hero-title {
+      font-family: var(--font-display); font-size: clamp(2.5rem, 5.5vw, 4.2rem);
+      font-weight: 900; line-height: 1.1; color: var(--text-dark); margin-bottom: 20px;
+    }
+    .hero-title span { color: var(--primary); }
+    .hero-desc { color: var(--text-mid); font-size: 1.08rem; line-height: 1.75; margin-bottom: 32px; max-width: 480px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; cursor: pointer;
+      font-family: var(--font-body); font-size: 0.95rem; font-weight: 600;
+      padding: 14px 32px; border-radius: 50px; transition: var(--transition);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 20px rgba(58,171,220,0.35);
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(58,171,220,0.45); }
+    .btn-outline {
+      background: transparent; color: var(--primary);
+      border: 2px solid var(--primary); cursor: pointer;
+      font-family: var(--font-body); font-size: 0.95rem; font-weight: 600;
+      padding: 12px 28px; border-radius: 50px; transition: var(--transition);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-outline:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+    .hero-stats {
+      display: flex; gap: 32px; margin-top: 40px; padding-top: 32px;
+      border-top: 1.5px solid var(--border);
+    }
+    .hero-stat .num {
+      font-family: var(--font-display); font-size: 1.7rem; font-weight: 900; color: var(--primary);
+    }
+    .hero-stat .lbl { font-size: 0.8rem; color: var(--text-light); font-weight: 500; }
+    .hero-visual { flex: 1; position: relative; display: flex; justify-content: center; }
+    .book-stack {
+      position: relative; width: 320px; height: 380px;
+    }
+    .book-card-hero {
+      position: absolute; background: #fff; border-radius: 16px;
+      box-shadow: var(--shadow-card); overflow: hidden;
+      transition: var(--transition);
+    }
+    .book-card-hero:nth-child(1) { width: 180px; height: 240px; top: 0; left: 50%; transform: rotate(-8deg) translateX(-50%); z-index: 1; }
+    .book-card-hero:nth-child(2) { width: 195px; height: 255px; top: 30px; left: 50%; transform: rotate(4deg) translateX(-50%); z-index: 2; }
+    .book-card-hero:nth-child(3) { width: 185px; height: 248px; top: 80px; left: 50%; transform: rotate(-2deg) translateX(-30%); z-index: 3; }
+    .book-card-hero:hover { z-index: 10; transform: translateY(-10px) rotate(0deg) translateX(-50%) scale(1.04); }
+    .book-card-hero img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-floating-tag {
+      position: absolute; background: #fff; border-radius: 12px;
+      padding: 10px 16px; font-size: 0.78rem; font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10); display: flex; align-items: center; gap: 8px;
+      z-index: 20;
+    }
+    .hero-floating-tag.t1 { top: 10px; right: -10px; color: var(--primary); }
+    .hero-floating-tag.t2 { bottom: 20px; left: -20px; color: #f59e0b; }
+    .hero-floating-tag i { font-size: 1.1rem; }
+
+    /* ===== SLIDER ===== */
+    #slider { padding: 0; }
+    .slider-wrapper {
+      position: relative; overflow: hidden; background: var(--text-dark);
+      height: 480px;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; padding: 0 8vw;
+      opacity: 0; transform: translateX(60px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.4,0,0.2,1);
+      pointer-events: none;
+    }
+    .slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+    .slide-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+    .slide-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,31,45,0.88) 0%, rgba(13,31,45,0.35) 100%); }
+    .slide-content { position: relative; z-index: 2; max-width: 560px; }
+    .slide-tag {
+      display: inline-block; background: var(--primary); color: #fff;
+      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 2px;
+      text-transform: uppercase; padding: 5px 14px; border-radius: 50px; margin-bottom: 18px;
+    }
+    .slide-title {
+      font-family: var(--font-display); font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      color: #fff; font-weight: 900; line-height: 1.15; margin-bottom: 14px;
+    }
+    .slide-desc { color: rgba(255,255,255,0.75); font-size: 0.97rem; line-height: 1.7; margin-bottom: 26px; }
+    .slide-cta {
+      background: var(--primary); color: #fff; padding: 12px 28px;
+      border-radius: 50px; font-weight: 600; font-size: 0.9rem;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: var(--transition); border: none; cursor: pointer;
+    }
+    .slide-cta:hover { background: #fff; color: var(--primary); }
+    .slider-dots {
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; z-index: 5;
+    }
+    .slider-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,0.4); cursor: pointer;
+      transition: var(--transition); border: none; outline: none;
+    }
+    .slider-dot.active { background: var(--primary); width: 28px; border-radius: 5px; }
+    .slider-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255,255,255,0.25); color: #fff;
+      width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+      font-size: 1rem; z-index: 5; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .slider-arrow:hover { background: var(--primary); border-color: var(--primary); }
+    .slider-arrow.prev { left: 20px; }
+    .slider-arrow.next { right: 20px; }
+
+    /* ===== MARQUEE ===== */
+    .marquee-bar {
+      background: var(--primary); color: #fff;
+      padding: 13px 0; overflow: hidden; position: relative;
+    }
+    .marquee-track {
+      display: flex; gap: 56px; width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-item { font-size: 0.82rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
+    .marquee-item i { font-size: 0.9rem; opacity: 0.7; }
+    @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* ===== CATEGORIES ===== */
+    #categories { background: var(--white); }
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 18px; margin-top: 40px;
+    }
+    .cat-card {
+      background: var(--off-white); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 28px 18px; text-align: center;
+      cursor: pointer; transition: var(--transition); position: relative; overflow: hidden;
+    }
+    .cat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      opacity: 0; transition: var(--transition);
+    }
+    .cat-card:hover::before { opacity: 1; }
+    .cat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+    .cat-card:hover .cat-icon, .cat-card:hover .cat-name, .cat-card:hover .cat-count { color: #fff !important; }
+    .cat-icon { font-size: 2rem; margin-bottom: 12px; position: relative; z-index: 1; transition: var(--transition); color: var(--primary); }
+    .cat-name { font-weight: 700; font-size: 0.95rem; position: relative; z-index: 1; transition: var(--transition); color: var(--text-dark); }
+    .cat-count { font-size: 0.75rem; color: var(--text-light); margin-top: 4px; position: relative; z-index: 1; transition: var(--transition); }
+
+    /* ===== PRODUCTS ===== */
+    #products { background: var(--off-white); }
+    .prod-filter {
+      display: flex; gap: 10px; flex-wrap: wrap; margin: 28px 0;
+    }
+    .filter-btn {
+      padding: 8px 20px; border-radius: 50px; border: 1.5px solid var(--border);
+      background: var(--white); font-family: var(--font-body); font-size: 0.85rem;
+      font-weight: 500; cursor: pointer; transition: var(--transition); color: var(--text-mid);
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .books-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 24px;
+    }
+    .book-card {
+      background: var(--white); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow-card);
+      transition: var(--transition); cursor: pointer;
+      border: 1.5px solid var(--border);
+    }
+    .book-card:hover { transform: translateY(-8px); box-shadow: 0 16px 48px rgba(58,171,220,0.18); }
+    .book-cover {
+      width: 100%; height: 220px; object-fit: cover;
+      display: block; background: var(--primary-light);
+      transition: transform 0.4s ease;
+    }
+    .book-card:hover .book-cover { transform: scale(1.04); }
+    .book-cover-wrap { overflow: hidden; position: relative; }
+    .book-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--primary); color: #fff;
+      font-size: 0.68rem; font-weight: 700; font-family: var(--font-mono);
+      padding: 4px 10px; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .book-badge.new { background: #10b981; }
+    .book-badge.sale { background: #f59e0b; color: #000; }
+    .book-info { padding: 16px; }
+    .book-cat { font-size: 0.72rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px; }
+    .book-name { font-family: var(--font-display); font-size: 1.02rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; line-height: 1.3; }
+    .book-author { font-size: 0.82rem; color: var(--text-light); margin-bottom: 10px; }
+    .book-stars { color: #f59e0b; font-size: 0.78rem; margin-bottom: 8px; }
+    .book-stars span { color: var(--text-light); margin-left: 4px; }
+    .book-price { font-family: var(--font-display); font-size: 1.15rem; font-weight: 900; color: var(--primary); }
+    .book-price .old { font-size: 0.82rem; color: var(--text-light); text-decoration: line-through; margin-left: 6px; font-family: var(--font-body); font-weight: 400; }
+    .book-footer { padding: 0 16px 16px; display: flex; gap: 10px; }
+    .btn-cart {
+      flex: 1; background: var(--primary-light); color: var(--primary);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 0.84rem; font-weight: 600; padding: 9px;
+      cursor: pointer; transition: var(--transition); font-family: var(--font-body);
+    }
+    .btn-cart:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-wish {
+      width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--white); color: #e74c3c; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition); font-size: 0.9rem;
+    }
+    .btn-wish:hover { background: #fef2f2; border-color: #e74c3c; }
+
+    /* ===== TRENDING ===== */
+    #trending { background: var(--primary); position: relative; overflow: hidden; }
+    #trending .section-title { color: #fff; }
+    #trending .section-sub { color: rgba(255,255,255,0.75); }
+    #trending .section-tag { background: rgba(255,255,255,0.18); color: #fff; }
+    .trending-bg-circles { position: absolute; inset: 0; pointer-events: none; }
+    .trending-bg-circles span {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .trending-bg-circles span:nth-child(1) { width: 500px; height: 500px; top: -200px; right: -100px; }
+    .trending-bg-circles span:nth-child(2) { width: 300px; height: 300px; bottom: -100px; left: 5%; }
+    .trending-scroll { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 10px; margin-top: 36px; scrollbar-width: none; }
+    .trending-scroll::-webkit-scrollbar { display: none; }
+    .trending-card {
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,0.2); border-radius: var(--radius);
+      padding: 20px; min-width: 200px; max-width: 200px;
+      flex-shrink: 0; transition: var(--transition); cursor: pointer; position: relative; z-index: 1;
+    }
+    .trending-card:hover { background: rgba(255,255,255,0.22); transform: translateY(-5px); }
+    .trending-card img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
+    .trending-card .rank {
+      position: absolute; top: 12px; right: 12px;
+      width: 28px; height: 28px; background: #fff; color: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.78rem; font-family: var(--font-mono);
+    }
+    .trending-card .t-name { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .trending-card .t-author { font-size: 0.78rem; color: rgba(255,255,255,0.65); }
+
+    /* ===== FEATURES ===== */
+    #features { background: var(--white); }
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 40px; }
+    .feat-card {
+      background: var(--off-white); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 32px 24px;
+      transition: var(--transition);
+    }
+    .feat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--primary); }
+    .feat-icon {
+      width: 54px; height: 54px; background: var(--primary-light);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; color: var(--primary); margin-bottom: 18px;
+    }
+    .feat-title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+    .feat-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; }
+
+    /* ===== ABOUT ===== */
+    #about { background: var(--off-white); }
+    .about-inner { display: flex; align-items: center; gap: 64px; max-width: 1100px; margin: 0 auto; }
+    .about-img-wrap { flex: 1; position: relative; }
+    .about-img-main {
+      width: 100%; max-width: 420px; border-radius: 20px;
+      box-shadow: var(--shadow); object-fit: cover; height: 480px;
+    }
+    .about-img-badge {
+      position: absolute; bottom: -18px; right: -18px;
+      background: var(--primary); color: #fff; border-radius: 16px;
+      padding: 18px 24px; text-align: center;
+      box-shadow: 0 8px 30px rgba(58,171,220,0.35);
+    }
+    .about-img-badge .big { font-family: var(--font-display); font-size: 2rem; font-weight: 900; }
+    .about-img-badge .small { font-size: 0.78rem; font-weight: 500; opacity: 0.85; }
+    .about-text { flex: 1; }
+    .about-list { list-style: none; margin: 24px 0; display: flex; flex-direction: column; gap: 12px; }
+    .about-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 0.95rem; color: var(--text-mid); }
+    .about-list li i { color: var(--primary); font-size: 1rem; margin-top: 2px; flex-shrink: 0; }
+
+    /* ===== NEWSLETTER ===== */
+    .newsletter-bar {
+      background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 100%);
+      padding: 50px 5vw; text-align: center;
+    }
+    .newsletter-bar h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.2rem); color: #fff; font-weight: 900; margin-bottom: 10px; }
+    .newsletter-bar p { color: rgba(255,255,255,0.8); font-size: 0.97rem; margin-bottom: 26px; }
+    .newsletter-form { display: flex; gap: 10px; max-width: 480px; margin: 0 auto; }
+    .newsletter-form input {
+      flex: 1; padding: 13px 20px; border-radius: 50px; border: none;
+      font-family: var(--font-body); font-size: 0.9rem; outline: none;
+      background: rgba(255,255,255,0.95);
+    }
+    .newsletter-form button {
+      background: var(--text-dark); color: #fff; border: none;
+      padding: 13px 26px; border-radius: 50px; cursor: pointer;
+      font-weight: 700; font-family: var(--font-body); font-size: 0.9rem;
+      transition: var(--transition); white-space: nowrap;
+    }
+    .newsletter-form button:hover { background: #fff; color: var(--text-dark); }
+
+    /* ===== TESTIMONIALS ===== */
+    #testimonials { background: var(--white); }
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; margin-top: 40px; }
+    .testi-card {
+      background: var(--off-white); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 28px; transition: var(--transition);
+    }
+    .testi-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: var(--shadow); }
+    .testi-stars { color: #f59e0b; margin-bottom: 14px; }
+    .testi-quote { font-size: 0.95rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 18px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 700; color: var(--primary); font-size: 1.1rem;
+    }
+    .testi-name { font-weight: 700; font-size: 0.92rem; color: var(--text-dark); }
+    .testi-role { font-size: 0.78rem; color: var(--text-light); }
+
+    /* ===== CONTACT ===== */
+    #contact { background: var(--off-white); }
+    .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 40px; }
+    .contact-info { display: flex; flex-direction: column; gap: 20px; }
+    .contact-item { display: flex; gap: 16px; align-items: flex-start; }
+    .contact-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--primary-light);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary); font-size: 1.1rem; flex-shrink: 0;
+    }
+    .contact-item h4 { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); margin-bottom: 2px; }
+    .contact-item p, .contact-item a { font-size: 0.88rem; color: var(--text-mid); text-decoration: none; }
+    .contact-item a:hover { color: var(--primary); }
+    .contact-form { background: var(--white); border-radius: var(--radius); padding: 36px; border: 1.5px solid var(--border); box-shadow: var(--shadow-card); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 12px 16px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 0.9rem;
+      color: var(--text-dark); background: var(--off-white); outline: none;
+      transition: var(--transition);
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(58,171,220,0.1); }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .form-submit {
+      width: 100%; background: var(--primary); color: #fff; border: none;
+      padding: 13px; border-radius: 50px; font-family: var(--font-body);
+      font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: var(--transition);
+    }
+    .form-submit:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--text-dark); color: rgba(255,255,255,0.75);
+      padding: 60px 5vw 28px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    .footer-brand { }
+    .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .footer-logo-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; }
+    .footer-logo-text { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .footer-desc { font-size: 0.88rem; line-height: 1.7; max-width: 260px; margin-bottom: 20px; }
+    .footer-socials { display: flex; gap: 10px; }
+    .footer-social {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; font-size: 0.9rem; transition: var(--transition);
+    }
+    .footer-social:hover { background: var(--primary); color: #fff; }
+    .footer-col h4 { color: #fff; font-size: 0.9rem; font-weight: 700; margin-bottom: 18px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a { font-size: 0.85rem; color: rgba(255,255,255,0.6); text-decoration: none; transition: var(--transition); }
+    .footer-col ul a:hover { color: var(--primary); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08); padding-top: 22px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; flex-wrap: wrap; gap: 10px;
+    }
+    .footer-bottom a { color: var(--primary); text-decoration: none; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(13,31,45,0.65);
+      z-index: 1000; display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--white); border-radius: 20px; padding: 32px;
+      max-width: 440px; width: 92%; position: relative;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.2); animation: fadeUp 0.35s ease;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: var(--primary-light); border: none; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary); font-size: 0.9rem; transition: var(--transition);
+    }
+    .modal-close:hover { background: var(--primary); color: #fff; }
+    .modal-img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 18px; }
+    .modal-cat { font-size: 0.72rem; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+    .modal-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; color: var(--text-dark); margin-bottom: 6px; }
+    .modal-author { font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px; }
+    .modal-desc { font-size: 0.9rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 18px; }
+    .modal-price { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; color: var(--primary); margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 12px; }
+    .modal-actions .btn-primary { flex: 1; justify-content: center; }
+    .modal-actions .btn-outline { flex: 1; justify-content: center; }
+
+    /* ===== BACK TO TOP ===== */
+    #backTop {
+      position: fixed; bottom: 28px; left: 24px;
+      width: 44px; height: 44px; background: var(--white);
+      border: 1.5px solid var(--border); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary); font-size: 1rem; cursor: pointer;
+      box-shadow: var(--shadow-card); transition: var(--transition); z-index: 500;
+      opacity: 0; pointer-events: none;
+    }
+    #backTop.visible { opacity: 1; pointer-events: all; }
+    #backTop:hover { background: var(--primary); color: #fff; transform: translateY(-3px); }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--text-dark); color: #fff; padding: 12px 24px;
+      border-radius: 50px; font-size: 0.88rem; font-weight: 600;
+      opacity: 0; transition: all 0.35s ease; z-index: 2000;
+      display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast i { color: #10b981; }
+
+    /* ===== SEARCH BAR ===== */
+    .search-bar {
+      display: flex; gap: 0; max-width: 480px; margin: 28px auto 0;
+      background: var(--white); border-radius: 50px;
+      border: 2px solid var(--border); overflow: hidden;
+      box-shadow: 0 4px 20px rgba(58,171,220,0.1);
+    }
+    .search-bar input {
+      flex: 1; padding: 13px 20px; border: none; outline: none;
+      font-family: var(--font-body); font-size: 0.92rem; background: transparent;
+    }
+    .search-bar button {
+      background: var(--primary); color: #fff; border: none;
+      padding: 13px 22px; cursor: pointer; font-size: 1rem;
+      transition: var(--transition);
+    }
+    .search-bar button:hover { background: var(--primary-dark); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero-inner { flex-direction: column; text-align: center; padding: 60px 0; }
+      .hero-desc { max-width: 100%; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { display: none; }
+      .about-inner { flex-direction: column; }
+      .about-img-main { max-width: 100%; height: 300px; }
+      .about-img-badge { right: 10px; bottom: -12px; }
+      .contact-inner { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .nav-cta { display: none; }
+      .hamburger { display: block; }
+    }
+    @media (max-width: 600px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .newsletter-form { flex-direction: column; }
+      .hero-stats { gap: 18px; flex-wrap: wrap; }
+      section { padding: 60px 5vw; }
+    }
+
+    /* ===== REVEAL ANIMATION ===== */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+  </style>
+</head>
+<body>
+
+<!-- FLOATING BUTTONS -->
+<div class="float-btns">
+  <a href="https://wa.me/2348162337303" target="_blank" class="float-btn whatsapp" title="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+  <a href="mailto:emiclassbookstore@gmail.com" class="float-btn email" title="Send Email"><i class="fas fa-envelope"></i></a>
+</div>
+
+<!-- BACK TO TOP -->
+<button id="backTop" title="Back to Top"><i class="fas fa-arrow-up"></i></button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg">Added to cart!</span></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMobile()"><i class="fas fa-times"></i></button>
+  <a href="#home" onclick="toggleMobile()">Home</a>
+  <a href="#products" onclick="toggleMobile()">Products</a>
+  <a href="#categories" onclick="toggleMobile()">Categories</a>
+  <a href="#about" onclick="toggleMobile()">About Us</a>
+  <a href="#contact" onclick="toggleMobile()">Contact</a>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-logo" href="#home">
+    <div class="nav-logo-icon"><i class="fas fa-book-open"></i></div>
+    <div>
+      <div class="nav-logo-text">Emiclass</div>
+      <div class="nav-logo-sub">Book Store</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#about">About Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#products" class="nav-cta"><i class="fas fa-shopping-bag"></i> Shop Now</a>
+  <button class="hamburger" onclick="toggleMobile()"><i class="fas fa-bars"></i></button>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg-circles">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge"><i class="fas fa-star"></i> Nigeria's #1 Book Store</div>
+      <h1 class="hero-title">Discover Your Next<br><span>Favourite Book</span><br>Today</h1>
+      <p class="hero-desc">Explore thousands of titles — from bestselling fiction to academic resources, children's books, and more. World-class books delivered to your doorstep.</p>
+      <div class="hero-actions">
+        <a href="#products" class="btn-primary"><i class="fas fa-book"></i> Browse Books</a>
+        <a href="#about" class="btn-outline"><i class="fas fa-info-circle"></i> Our Story</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">5,000+</div><div class="lbl">Books Available</div></div>
+        <div class="hero-stat"><div class="num">10K+</div><div class="lbl">Happy Readers</div></div>
+        <div class="hero-stat"><div class="num">15+</div><div class="lbl">Categories</div></div>
+        <div class="hero-stat"><div class="num">4.9★</div><div class="lbl">Customer Rating</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="book-stack">
+        <div class="book-card-hero">
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=400&fit=crop" alt="Book Cover 1"/>
+        </div>
+        <div class="book-card-hero">
+          <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=300&h=400&fit=crop" alt="Book Cover 2"/>
+        </div>
+        <div class="book-card-hero">
+          <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=400&fit=crop" alt="Book Cover 3"/>
+        </div>
+      </div>
+      <div class="hero-floating-tag t1"><i class="fas fa-fire"></i> Trending Today</div>
+      <div class="hero-floating-tag t2"><i class="fas fa-tag"></i> Up to 30% Off</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item"><i class="fas fa-book"></i> Fiction & Literature</div>
+    <div class="marquee-item"><i class="fas fa-graduation-cap"></i> Academic Textbooks</div>
+    <div class="marquee-item"><i class="fas fa-child"></i> Children's Books</div>
+    <div class="marquee-item"><i class="fas fa-briefcase"></i> Business & Finance</div>
+    <div class="marquee-item"><i class="fas fa-heart"></i> Romance & Drama</div>
+    <div class="marquee-item"><i class="fas fa-flask"></i> Science & Tech</div>
+    <div class="marquee-item"><i class="fas fa-pray"></i> Religion & Spirituality</div>
+    <div class="marquee-item"><i class="fas fa-pencil-alt"></i> Self Development</div>
+    <!-- Duplicate for loop -->
+    <div class="marquee-item"><i class="fas fa-book"></i> Fiction & Literature</div>
+    <div class="marquee-item"><i class="fas fa-graduation-cap"></i> Academic Textbooks</div>
+    <div class="marquee-item"><i class="fas fa-child"></i> Children's Books</div>
+    <div class="marquee-item"><i class="fas fa-briefcase"></i> Business & Finance</div>
+    <div class="marquee-item"><i class="fas fa-heart"></i> Romance & Drama</div>
+    <div class="marquee-item"><i class="fas fa-flask"></i> Science & Tech</div>
+    <div class="marquee-item"><i class="fas fa-pray"></i> Religion & Spirituality</div>
+    <div class="marquee-item"><i class="fas fa-pencil-alt"></i> Self Development</div>
+  </div>
+</div>
+
+<!-- SLIDER -->
+<div id="slider">
+  <div class="slider-wrapper">
+    <!-- Slide 1 -->
+    <div class="slide active">
+      <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&h=500&fit=crop')"></div>
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-tag"><i class="fas fa-fire"></i> New Arrivals</span>
+        <h2 class="slide-title">Fresh Books Just<br>Landed in Store</h2>
+        <p class="slide-desc">Explore our latest collection of must-read titles carefully curated for every kind of reader.</p>
+        <a href="#products" class="slide-cta">Shop New Arrivals <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+    <!-- Slide 2 -->
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=1200&h=500&fit=crop')"></div>
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-tag"><i class="fas fa-tag"></i> Mega Sale</span>
+        <h2 class="slide-title">Up to 30% Off<br>Selected Titles</h2>
+        <p class="slide-desc">Limited-time offer on hundreds of bestsellers. Don't miss your chance to save big on great reads.</p>
+        <a href="#products" class="slide-cta">Grab the Deal <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+    <!-- Slide 3 -->
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=1200&h=500&fit=crop')"></div>
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-tag"><i class="fas fa-graduation-cap"></i> Academic Corner</span>
+        <h2 class="slide-title">All Academic<br>Textbooks In One Place</h2>
+        <p class="slide-desc">From primary school to university level — find every textbook and study guide you need.</p>
+        <a href="#products" class="slide-cta">View Textbooks <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+    <!-- Slide 4 -->
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=1200&h=500&fit=crop')"></div>
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-tag"><i class="fas fa-truck"></i> Fast Delivery</span>
+        <h2 class="slide-title">Order Today &<br>Receive Tomorrow</h2>
+        <p class="slide-desc">Nationwide delivery available. Order before 3pm for same-day dispatch. WhatsApp us to place orders instantly.</p>
+        <a href="https://wa.me/2348162337303" class="slide-cta" target="_blank">Order on WhatsApp <i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+
+    <button class="slider-arrow prev" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+    <button class="slider-arrow next" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+    <div class="slider-dots" id="sliderDots"></div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div style="text-align:center">
+    <span class="section-tag reveal">Browse by Genre</span>
+    <h2 class="section-title reveal reveal-delay-1">Shop by Category</h2>
+    <p class="section-sub reveal reveal-delay-2" style="margin:0 auto">Find exactly what you're looking for from our wide range of carefully organised book categories.</p>
+  </div>
+  <div class="cat-grid reveal reveal-delay-3">
+    <div class="cat-card" onclick="filterBooks('fiction')">
+      <div class="cat-icon"><i class="fas fa-feather-alt"></i></div>
+      <div class="cat-name">Fiction & Literature</div>
+      <div class="cat-count">320+ Books</div>
+    </div>
+    <div class="cat-card" onclick="filterBooks('academic')">
+      <div class="cat-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div class="cat-name">Academic</div>
+      <div class="cat-count">850+ Books</div>
+    </div>
+    <div class="cat-card" onclick="filterBooks('children')">
+      <div class="cat-icon"><i class="fas fa-child"></i></div>
+      <div class="cat-name">Children's</div>
+      <div class="cat-count">400+ Books</div>
+    </div>
+    <div class="cat-card" onclick="filterBooks('business')">
+      <div class="cat-icon"><i class="fas fa-chart-line"></i></div>
+      <div class="cat-name">Business</div>
+      <div class="cat-count">180+ Books</div>
+    </div>
+    <div class="cat-card" onclick="filterBooks('romance')">
+      <div class="cat-icon"><i class="fas fa-heart"></i></div>
+      <div class="cat-name">Romance</div>
+      <div class="cat-count">260+ Books</div>
+    </div>
+    <div class="cat-card" onclick="filterBooks('religion')">
+      <div class="cat-icon"><i class="fas fa-pray"></i></div>
+      <div class="cat-name">Religion</div>
+      <div class="cat-count">310+ Books</div>
+    </div>
+    <div class="cat-card" onclick="filterBooks('self-dev')">
+      <div class="cat-icon"><i class="fas fa-brain"></i></div>
+      <div class="cat-name">Self Development</div>
+      <div class="cat-count">190+ Books</div>
+    </div>
+    <div class="cat-card" onclick="filterBooks('sci-tech')">
+      <div class="cat-icon"><i class="fas fa-microscope"></i></div>
+      <div class="cat-name">Science & Tech</div>
+      <div class="cat-count">220+ Books</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
+    <div>
+      <span class="section-tag reveal">Our Collection</span>
+      <h2 class="section-title reveal reveal-delay-1">Featured Books</h2>
+    </div>
+    <div class="search-bar reveal reveal-delay-2">
+      <input type="text" placeholder="Search book title or author..." id="searchInput" oninput="searchBooks()"/>
+      <button><i class="fas fa-search"></i></button>
+    </div>
+  </div>
+  <div class="prod-filter reveal reveal-delay-3">
+    <button class="filter-btn active" onclick="filterBooks('all', this)">All Books</button>
+    <button class="filter-btn" onclick="filterBooks('fiction', this)">Fiction</button>
+    <button class="filter-btn" onclick="filterBooks('academic', this)">Academic</button>
+    <button class="filter-btn" onclick="filterBooks('children', this)">Children's</button>
+    <button class="filter-btn" onclick="filterBooks('business', this)">Business</button>
+    <button class="filter-btn" onclick="filterBooks('romance', this)">Romance</button>
+    <button class="filter-btn" onclick="filterBooks('religion', this)">Religion</button>
+    <button class="filter-btn" onclick="filterBooks('self-dev', this)">Self Dev</button>
+  </div>
+  <div class="books-grid" id="booksGrid"></div>
+</section>
+
+<!-- TRENDING -->
+<section id="trending">
+  <div class="trending-bg-circles"><span></span><span></span></div>
+  <span class="section-tag reveal">Hot Right Now</span>
+  <h2 class="section-title reveal reveal-delay-1">Trending This Week</h2>
+  <p class="section-sub reveal reveal-delay-2">The most popular books flying off our shelves this week.</p>
+  <div class="trending-scroll reveal reveal-delay-3" id="trendingScroll"></div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div style="text-align:center">
+    <span class="section-tag reveal">Why Choose Us</span>
+    <h2 class="section-title reveal reveal-delay-1">World-Class Book Experience</h2>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card reveal">
+      <div class="feat-icon"><i class="fas fa-truck"></i></div>
+      <div class="feat-title">Nationwide Delivery</div>
+      <div class="feat-desc">We deliver to all 36 states in Nigeria. Fast, reliable, and affordable shipping straight to your door.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon"><i class="fas fa-shield-alt"></i></div>
+      <div class="feat-title">100% Authentic Books</div>
+      <div class="feat-desc">Every book in our store is original and officially sourced. No pirated or damaged copies — guaranteed.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon"><i class="fas fa-headset"></i></div>
+      <div class="feat-title">24/7 Customer Support</div>
+      <div class="feat-desc">Got questions? Our friendly team is always available via WhatsApp, phone, or email to help you out.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-3">
+      <div class="feat-icon"><i class="fas fa-undo"></i></div>
+      <div class="feat-title">Easy Returns</div>
+      <div class="feat-desc">Received a damaged or wrong book? No worries — we offer hassle-free returns within 7 days of purchase.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-4">
+      <div class="feat-icon"><i class="fas fa-tags"></i></div>
+      <div class="feat-title">Best Prices Guaranteed</div>
+      <div class="feat-desc">We price-match and offer regular discounts so you always get the best deal on every purchase.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon"><i class="fab fa-whatsapp"></i></div>
+      <div class="feat-title">WhatsApp Ordering</div>
+      <div class="feat-desc">Order your books directly via WhatsApp. Quick, easy, and conversational — just the way you like it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-img-wrap reveal">
+      <img class="about-img-main" src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&h=700&fit=crop" alt="Emiclass Book Store Interior"/>
+      <div class="about-img-badge">
+        <div class="big">10+</div>
+        <div class="small">Years of Excellence</div>
+      </div>
+    </div>
+    <div class="about-text">
+      <span class="section-tag reveal">Our Story</span>
+      <h2 class="section-title reveal reveal-delay-1">About Emiclass<br>Book Store</h2>
+      <p class="section-sub reveal reveal-delay-2">Emiclass Book Store was founded with a single mission: to make quality books accessible to every Nigerian. From students to professionals, children to adults — we believe every reader deserves the right book at the right price.</p>
+      <ul class="about-list reveal reveal-delay-3">
+        <li><i class="fas fa-check-circle"></i> Over 5,000 titles across 15+ categories always in stock</li>
+        <li><i class="fas fa-check-circle"></i> Trusted by over 10,000 customers nationwide</li>
+        <li><i class="fas fa-check-circle"></i> Official distributor for leading publishers</li>
+        <li><i class="fas fa-check-circle"></i> School supply partnerships for bulk academic orders</li>
+        <li><i class="fas fa-check-circle"></i> Committed to growing the reading culture in Nigeria</li>
+      </ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap" class="reveal reveal-delay-4">
+        <a href="#contact" class="btn-primary"><i class="fas fa-envelope"></i> Get in Touch</a>
+        <a href="https://wa.me/2348162337303" target="_blank" class="btn-outline"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-bar">
+  <h2>📚 Get Book Deals in Your Inbox</h2>
+  <p>Subscribe to receive new arrivals, exclusive discounts, and reading recommendations.</p>
+  <div class="newsletter-form">
+    <input type="email" placeholder="Enter your email address..." id="nlEmail"/>
+    <button onclick="subscribeNewsletter()"><i class="fas fa-paper-plane"></i> Subscribe</button>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div style="text-align:center">
+    <span class="section-tag reveal">Customer Love</span>
+    <h2 class="section-title reveal reveal-delay-1">What Our Readers Say</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Emiclass is my go-to bookstore. The prices are unbeatable and delivery was so fast — received my order the next day in Lagos!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div><div class="testi-name">Adaeze Okonkwo</div><div class="testi-role">Teacher, Lagos</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"I ordered textbooks for my entire department. Bulk discount was amazing and every book arrived in perfect condition. Highly recommended!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">K</div>
+        <div><div class="testi-name">Kolawole Fashola</div><div class="testi-role">Lecturer, Ibadan</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-2">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"The WhatsApp ordering made everything so seamless. I chatted with them at 10pm and my books were at my door by noon the next day!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">F</div>
+        <div><div class="testi-name">Fatima Abdullahi</div><div class="testi-role">Student, Abuja</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-3">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-quote">"Amazing variety of children's books. My kids are now avid readers thanks to Emiclass. The quality is top-notch and truly original."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">C</div>
+        <div><div class="testi-name">Chukwudi Eze</div><div class="testi-role">Parent, Enugu</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <span class="section-tag reveal">Reach Out</span>
+  <h2 class="section-title reveal reveal-delay-1">Contact Us</h2>
+  <p class="section-sub reveal reveal-delay-2">We'd love to hear from you. Reach out for orders, enquiries, or partnerships.</p>
+  <div class="contact-inner">
+    <div class="contact-info reveal reveal-delay-2">
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
+        <div>
+          <h4>WhatsApp / Phone</h4>
+          <a href="https://wa.me/2348162337303">08162337303</a><br>
+          <a href="tel:+2348162337303">Call Us Directly</a>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+        <div>
+          <h4>Email Address</h4>
+          <a href="mailto:emiclassbookstore@gmail.com">emiclassbookstore@gmail.com</a>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+        <div>
+          <h4>Store Location</h4>
+          <p>12 Book Avenue, Yaba, Lagos, Nigeria</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-clock"></i></div>
+        <div>
+          <h4>Opening Hours</h4>
+          <p>Mon – Sat: 8:00am – 7:00pm<br>Sunday: 12:00pm – 5:00pm</p>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <a href="https://wa.me/2348162337303" target="_blank" class="btn-primary" style="width:fit-content"><i class="fab fa-whatsapp"></i> Chat on WhatsApp Now</a>
+      </div>
+    </div>
+    <div class="contact-form reveal reveal-delay-3">
+      <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:22px;color:var(--text-dark)">Send Us a Message</h3>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="Emeka"/></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Obi"/></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="emeka@email.com"/></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="080xxxxxxxx"/></div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select>
+          <option>Book Order Enquiry</option>
+          <option>Bulk / School Order</option>
+          <option>Delivery Tracking</option>
+          <option>Return / Complaint</option>
+          <option>Partnership</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Tell us how we can help you..."></textarea></div>
+      <button class="form-submit" onclick="submitForm()"><i class="fas fa-paper-plane"></i> Send Message</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="footer-logo-icon"><i class="fas fa-book-open"></i></div>
+        <div class="footer-logo-text">Emiclass Book Store</div>
+      </div>
+      <p class="footer-desc">Nigeria's trusted bookstore for authentic, affordable books across all categories. Serving readers nationwide since 2014.</p>
+      <div class="footer-socials">
+        <a href="#" class="footer-social"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="footer-social"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="footer-social"><i class="fab fa-twitter"></i></a>
+        <a href="https://wa.me/2348162337303" class="footer-social" target="_blank"><i class="fab fa-whatsapp"></i></a>
+        <a href="mailto:emiclassbookstore@gmail.com" class="footer-social"><i class="fas fa-envelope"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#products">Shop Books</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul>
+        <li><a href="#products">Fiction</a></li>
+        <li><a href="#products">Academic</a></li>
+        <li><a href="#products">Children's</a></li>
+        <li><a href="#products">Business</a></li>
+        <li><a href="#products">Religion</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#contact">Help Center</a></li>
+        <li><a href="#contact">Track Order</a></li>
+        <li><a href="#contact">Returns Policy</a></li>
+        <li><a href="#contact">Bulk Orders</a></li>
+        <li><a href="https://wa.me/2348162337303" target="_blank">WhatsApp Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 Emiclass Book Store. All rights reserved. | Designed with ❤️ for readers.</div>
+    <div><a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a></div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModalDirect()"><i class="fas fa-times"></i></button>
+    <img id="modalImg" class="modal-img" src="" alt=""/>
+    <div id="modalCat" class="modal-cat"></div>
+    <div id="modalTitle" class="modal-title"></div>
+    <div id="modalAuthor" class="modal-author"></div>
+    <div id="modalDesc" class="modal-desc"></div>
+    <div id="modalPrice" class="modal-price"></div>
+    <div class="modal-actions">
+      <a id="modalWhatsapp" href="#" target="_blank" class="btn-primary"><i class="fab fa-whatsapp"></i> Order via WhatsApp</a>
+      <button class="btn-outline" onclick="closeModalDirect()"><i class="fas fa-times"></i> Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== BOOK DATA =====
+  const books = [
+    { id:1, name:"Things Fall Apart", author:"Chinua Achebe", cat:"fiction", price:"₦2,500", old:"₦3,200", badge:"Bestseller", stars:5, reviews:412, img:"https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=300&fit=crop", desc:"A timeless classic of African literature following the life of Okonkwo and the changes sweeping his Igbo community.", trending:true },
+    { id:2, name:"Rich Dad Poor Dad", author:"Robert Kiyosaki", cat:"business", price:"₦3,200", old:"₦4,000", badge:"sale", stars:5, reviews:837, img:"https://images.unsplash.com/photo-1589998059171-988d887df646?w=400&h=300&fit=crop", desc:"A global bestseller about financial literacy, building wealth, and the mindset difference between the rich and poor.", trending:true },
+    { id:3, name:"The Power of Now", author:"Eckhart Tolle", cat:"self-dev", price:"₦2,800", old:"", badge:"new", stars:5, reviews:293, img:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=300&fit=crop", desc:"A spiritual guide to living fully in the present moment and freeing yourself from the tyranny of the mind.", trending:false },
+    { id:4, name:"Harry Potter & the Philosopher's Stone", author:"J.K. Rowling", cat:"fiction", price:"₦3,500", old:"₦4,500", badge:"Bestseller", stars:5, reviews:1024, img:"https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=300&fit=crop", desc:"The magical beginning of the world-famous Harry Potter series — a boy discovers he's a wizard on his 11th birthday.", trending:true },
+    { id:5, name:"Atomic Habits", author:"James Clear", cat:"self-dev", price:"₦3,000", old:"₦3,800", badge:"sale", stars:5, reviews:672, img:"https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=300&fit=crop", desc:"A proven framework for improving every day by 1% — one of the most practical guides on building good habits.", trending:true },
+    { id:6, name:"The Holy Bible (NIV)", author:"Various Authors", cat:"religion", price:"₦4,500", old:"", badge:"new", stars:5, reviews:1200, img:"https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=400&h=300&fit=crop", desc:"New International Version of the Holy Bible — clear, accurate, and readable for all ages and denominations.", trending:false },
+    { id:7, name:"Chemistry for Schools", author:"I.K. Ezeudu", cat:"academic", price:"₦1,800", old:"₦2,200", badge:"sale", stars:4, reviews:189, img:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=400&h=300&fit=crop", desc:"A comprehensive West African high school chemistry textbook covering WAEC and JAMB syllabuses.", trending:false },
+    { id:8, name:"The Very Hungry Caterpillar", author:"Eric Carle", cat:"children", price:"₦1,500", old:"", badge:"new", stars:5, reviews:445, img:"https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=400&h=300&fit=crop", desc:"A classic children's picture book loved by kids worldwide — perfect for toddlers and early readers.", trending:true },
+    { id:9, name:"Purple Hibiscus", author:"Chimamanda Ngozi Adichie", cat:"fiction", price:"₦2,700", old:"₦3,000", badge:"Bestseller", stars:5, reviews:326, img:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400&h=300&fit=crop", desc:"A powerful coming-of-age story set in Nigeria, exploring religion, family, and freedom through the eyes of a young girl.", trending:true },
+    { id:10, name:"Purpose Driven Life", author:"Rick Warren", cat:"religion", price:"₦2,900", old:"", badge:"new", stars:5, reviews:508, img:"https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=400&h=300&fit=crop", desc:"A life-changing guide to discovering your purpose and living a meaning-filled, spiritually grounded life.", trending:false },
+    { id:11, name:"Think and Grow Rich", author:"Napoleon Hill", cat:"business", price:"₦2,400", old:"₦3,000", badge:"sale", stars:5, reviews:721, img:"https://images.unsplash.com/photo-1568667256549-094345857637?w=400&h=300&fit=crop", desc:"One of the best-selling self-help books of all time — the secrets of 500 successful people distilled into 13 principles.", trending:true },
+    { id:12, name:"Maths for Primary 4", author:"MAN Series", cat:"academic", price:"₦900", old:"", badge:"new", stars:4, reviews:88, img:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=300&fit=crop", desc:"A full-colour primary school maths textbook aligned to the Nigerian national curriculum for Primary 4 pupils.", trending:false },
+  ];
+
+  let currentFilter = 'all';
+  let currentSlide = 0;
+  const totalSlides = 4;
+
+  // ===== RENDER BOOKS =====
+  function renderBooks(data) {
+    const grid = document.getElementById('booksGrid');
+    if (!data.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-light)"><i class="fas fa-search" style="font-size:2rem;margin-bottom:12px;display:block"></i>No books found. Try a different search.</div>';
+      return;
+    }
+    grid.innerHTML = data.map(b => `
+      <div class="book-card" data-cat="${b.cat}" onclick="openModal(${b.id})">
+        <div class="book-cover-wrap">
+          <img class="book-cover" src="${b.img}" alt="${b.name}" loading="lazy"/>
+          ${b.badge ? `<span class="book-badge ${b.badge === 'new' ? 'new' : b.badge === 'sale' ? 'sale' : ''}">${b.badge}</span>` : ''}
+        </div>
+        <div class="book-info">
+          <div class="book-cat">${b.cat.replace('-',' ')}</div>
+          <div class="book-name">${b.name}</div>
+          <div class="book-author">by ${b.author}</div>
+          <div class="book-stars">${'★'.repeat(b.stars)}${'☆'.repeat(5-b.stars)} <span>(${b.reviews})</span></div>
+          <div class="book-price">${b.price} ${b.old ? `<span class="old">${b.old}</span>` : ''}</div>
+        </div>
+        <div class="book-footer">
+          <button class="btn-cart" onclick="addToCart(event, '${b.name}')"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
+          <button class="btn-wish" onclick="wishlist(event, '${b.name}')"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterBooks(cat, btn) {
+    currentFilter = cat;
+    if (btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const filtered = cat === 'all' ? books : books.filter(b => b.cat === cat);
+    renderBooks(filtered);
+    document.getElementById('searchInput').value = '';
+    if (btn) document.getElementById('products').scrollIntoView({behavior:'smooth'});
+  }
+
+  function searchBooks() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    if (!q) { filterBooks(currentFilter); return; }
+    const results = books.filter(b =>
+      b.name.toLowerCase().includes(q) ||
+      b.author.toLowerCase().includes(q) ||
+      b.cat.toLowerCase().includes(q)
+    );
+    renderBooks(results);
+  }
+
+  // ===== RENDER TRENDING =====
+  function renderTrending() {
+    const trending = books.filter(b => b.trending);
+    document.getElementById('trendingScroll').innerHTML = trending.map((b, i) => `
+      <div class="trending-card" onclick="openModal(${b.id})">
+        <span class="rank">${i+1}</span>
+        <img src="${b.img}" alt="${b.name}" loading="lazy"/>
+        <div class="t-name">${b.name}</div>
+        <div class="t-author">by ${b.author}</div>
+      </div>
+    `).join('');
+  }
+
+  // ===== SLIDER =====
+  function buildDots() {
+    const dots = document.getElementById('sliderDots');
+    dots.innerHTML = Array.from({length:totalSlides}, (_,i) =>
+      `<button class="slider-dot ${i===0?'active':''}" onclick="goToSlide(${i})"></button>`
+    ).join('');
+  }
+
+  function goToSlide(n) {
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.slider-dot');
+    slides[currentSlide].classList.remove('active');
+    dots[currentSlide].classList.remove('active');
+    currentSlide = (n + totalSlides) % totalSlides;
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.add('active');
+  }
+
+  function changeSlide(dir) { goToSlide(currentSlide + dir); }
+
+  let autoSlide = setInterval(() => changeSlide(1), 5000);
+
+  // ===== MODAL =====
+  function openModal(id) {
+    const b = books.find(x => x.id === id);
+    if (!b) return;
+    document.getElementById('modalImg').src = b.img;
+    document.getElementById('modalImg').alt = b.name;
+    document.getElementById('modalCat').textContent = b.cat.replace('-',' ');
+    document.getElementById('modalTitle').textContent = b.name;
+    document.getElementById('modalAuthor').textContent = 'by ' + b.author;
+    document.getElementById('modalDesc').textContent = b.desc;
+    document.getElementById('modalPrice').textContent = b.price;
+    document.getElementById('modalWhatsapp').href = `https://wa.me/2348162337303?text=Hello Emiclass! I'd like to order: ${encodeURIComponent(b.name)} by ${encodeURIComponent(b.author)} - ${b.price}`;
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+  }
+
+  function closeModalDirect() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ===== CART / WISHLIST TOAST =====
+  function addToCart(e, name) {
+    e.stopPropagation();
+    showToast(`"${name}" added to cart!`);
+  }
+
+  function wishlist(e, name) {
+    e.stopPropagation();
+    showToast(`"${name}" saved to wishlist ❤️`);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ===== NEWSLETTER =====
+  function subscribeNewsletter() {
+    const v = document.getElementById('nlEmail').value;
+    if (!v || !v.includes('@')) { showToast('Please enter a valid email!'); return; }
+    document.getElementById('nlEmail').value = '';
+    showToast('Subscribed successfully! 🎉');
+  }
+
+  // ===== CONTACT FORM =====
+  function submitForm() { showToast('Message sent! We\'ll reply within 24hrs 📩'); }
+
+  // ===== SCROLL REVEAL =====
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  // ===== BACK TO TOP =====
+  window.addEventListener('scroll', () => {
+    const btn = document.getElementById('backTop');
+    btn.classList.toggle('visible', window.scrollY > 400);
+
+    // Active nav highlight
+    const sections = ['home','categories','products','trending','features','about','testimonials','contact'];
+    const scrollPos = window.scrollY + 100;
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (scrollPos >= el.offsetTop && scrollPos < el.offsetTop + el.offsetHeight) {
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`.nav-links a[href="#${id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  });
+
+  document.getElementById('backTop').addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+
+  // ===== MOBILE MENU =====
+  function toggleMobile() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.body.style.overflow = document.getElementById('mobileMenu').classList.contains('open') ? 'hidden' : '';
+  }
+
+  // ===== INIT =====
+  renderBooks(books);
+  renderTrending();
+  buildDots();
+</script>
+</body>
+</html>
